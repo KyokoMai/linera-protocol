@@ -169,6 +169,12 @@ impl Wallet {
             let mut default = self.0.default.write().unwrap();
             if *default == Some(id) {
                 *default = None;
+                
+                // Auto-set default if only one chain remains
+                let remaining_chains = self.0.chains.chain_ids();
+                if remaining_chains.len() == 1 {
+                    *default = Some(remaining_chains[0]);
+                }
             }
         }
         self.0.save()?;
